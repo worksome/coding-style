@@ -23,9 +23,9 @@ use const T_DOC_COMMENT;
 
 class PropertyDollarSignFixer implements FixerInterface
 {
-    private Lexer $lexer;
+    private readonly Lexer $lexer;
 
-    private TypeParser $typeParser;
+    private readonly TypeParser $typeParser;
 
     public function __construct()
     {

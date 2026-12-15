@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Worksome\CodingStyle\PHPStan\Laravel\DisallowEnvironmentCheck;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleError;
@@ -34,7 +39,7 @@ final class DisallowEnvironmentCheckRule implements Rule
             return [];
         }
 
-        if (! $node->name instanceof Node\Identifier) {
+        if (! $node->name instanceof Identifier) {
             return [];
         }
 
@@ -43,31 +48,31 @@ final class DisallowEnvironmentCheckRule implements Rule
         }
 
         return match ($node::class) {
-            Node\Expr\MethodCall::class => $this->checkMethodCall($node->var, $scope),
-            Node\Expr\StaticCall::class => $this->checkFacade($node->class),
+            MethodCall::class => $this->checkMethodCall($node->var, $scope),
+            StaticCall::class => $this->checkFacade($node->class),
             default => [],
         };
     }
 
-    private function checkMethodCall(Node\Expr $node, Scope $scope): array
+    private function checkMethodCall(Expr $node, Scope $scope): array
     {
-        if ($node instanceof Node\Expr\FuncCall) {
+        if ($node instanceof FuncCall) {
             return $this->checkGlobalAppHelper($node);
         }
 
-        if ($node instanceof Node\Expr\Variable) {
+        if ($node instanceof Variable) {
             return $this->checkAppVariable($node, $scope);
         }
 
         return [];
     }
 
-    private function checkGlobalAppHelper(Node\Expr\FuncCall $node): array
+    private function checkGlobalAppHelper(FuncCall $node): array
     {
         return $node->name->toLowerString() === 'app' ? [$this->error()] : [];
     }
 
-    private function checkAppVariable(Node\Expr\Variable $node, Scope $scope): array
+    private function checkAppVariable(Variable $node, Scope $scope): array
     {
         $nativeType = $scope->getNativeType($node);
 
@@ -86,9 +91,9 @@ final class DisallowEnvironmentCheckRule implements Rule
         return [];
     }
 
-    private function checkFacade(Node\Name|Node\Expr $var): array
+    private function checkFacade(Name|Expr $var): array
     {
-        if (! $var instanceof Node\Name) {
+        if (! $var instanceof Name) {
             return [];
         }
 

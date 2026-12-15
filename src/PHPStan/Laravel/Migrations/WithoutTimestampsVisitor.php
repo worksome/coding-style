@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\NodeVisitorAbstract;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -61,14 +63,14 @@ class WithoutTimestampsVisitor extends NodeVisitorAbstract
     private function isWithoutTimestampsCall(Node $node): bool
     {
         return ($node instanceof MethodCall || $node instanceof StaticCall)
-            && $node->name instanceof Node\Identifier
+            && $node->name instanceof Identifier
             && $node->name->name === self::WITHOUT_TIMESTAMPS_METHOD;
     }
 
     private function isUpdateOrInsertCall(Node $node): bool
     {
         return ($node instanceof MethodCall || $node instanceof StaticCall)
-            && $node->name instanceof Node\Identifier
+            && $node->name instanceof Identifier
             && in_array(
                 $node->name->name,
                 RequireWithoutTimestampsRule::TIMESTAMP_MODIFYING_METHODS,
@@ -86,7 +88,7 @@ class WithoutTimestampsVisitor extends NodeVisitorAbstract
         $currentNode = $node;
 
         while ($currentNode instanceof MethodCall || $currentNode instanceof StaticCall) {
-            if ($currentNode->name instanceof Node\Identifier
+            if ($currentNode->name instanceof Identifier
                 && $currentNode->name->name === self::WITHOUT_TIMESTAMPS_METHOD) {
                 return true;
             }
@@ -106,7 +108,7 @@ class WithoutTimestampsVisitor extends NodeVisitorAbstract
         }
 
         if ($node instanceof StaticCall) {
-            if (! $node->class instanceof Node\Name) {
+            if (! $node->class instanceof Name) {
                 return false;
             }
 

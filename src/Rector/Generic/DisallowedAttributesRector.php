@@ -3,6 +3,7 @@
 namespace Worksome\CodingStyle\Rector\Generic;
 
 use PhpParser\Node;
+use PhpParser\Node\AttributeGroup;
 use PhpParser\NodeTraverser;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\Rector\AbstractRector;
@@ -33,7 +34,7 @@ class DisallowedAttributesRector extends AbstractRector implements ConfigurableR
     /** {@inheritdoc} */
     public function getNodeTypes(): array
     {
-        return [Node\AttributeGroup::class];
+        return [AttributeGroup::class];
     }
 
     /** {@inheritdoc} */

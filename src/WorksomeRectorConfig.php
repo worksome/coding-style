@@ -33,6 +33,7 @@ class WorksomeRectorConfig
             ->withBootstrapFiles(
                 $larastan !== null ? [$larastan['install_path'] . '/bootstrap.php'] : []
             )
+            ->withImportNames(removeUnusedImports: false)
             ->withSets([
                 WorksomeSetList::GENERIC_CODE_QUALITY,
                 WorksomeSetList::LARAVEL_CODE_QUALITY,

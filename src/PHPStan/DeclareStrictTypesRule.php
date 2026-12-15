@@ -3,6 +3,8 @@
 namespace Worksome\CodingStyle\PHPStan;
 
 use PhpParser\Node;
+use PhpParser\Node\Scalar\Int_;
+use PhpParser\Node\Stmt\Declare_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\FileNode;
 use PHPStan\Rules\Rule;
@@ -31,11 +33,11 @@ class DeclareStrictTypesRule implements Rule
 
         $firstNode = array_shift($nodes);
 
-        if ($firstNode instanceof Node\Stmt\Declare_) {
+        if ($firstNode instanceof Declare_) {
             foreach ($firstNode->declares as $declare) {
                 if (
                     'strict_types' === $declare->key->toLowerString()
-                    && $declare->value instanceof Node\Scalar\Int_
+                    && $declare->value instanceof Int_
                     && 1 === $declare->value->value
                 ) {
                     return [];

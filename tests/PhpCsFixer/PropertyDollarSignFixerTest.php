@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PhpCsFixer\Tokenizer\Tokens;
 use Worksome\CodingStyle\PhpCsFixer\PropertyDollarSignFixer;
 
 beforeEach(fn () => $this->setFixer(new PropertyDollarSignFixer()));
@@ -213,14 +214,14 @@ it('has valid fixer metadata', function () {
         ->and($this->fixer->supports(new SplFileInfo(__FILE__)))->toBeTrue()
         ->and($this->fixer->getPriority())->toBeInt()
         ->and(
-            $this->fixer->isCandidate(PhpCsFixer\Tokenizer\Tokens::fromCode("<?php /** @var int */ \$a = 1;\n"))
+            $this->fixer->isCandidate(Tokens::fromCode("<?php /** @var int */ \$a = 1;\n"))
         )->toBeTrue()
-        ->and($this->fixer->isCandidate(PhpCsFixer\Tokenizer\Tokens::fromCode("<?php \$a = 1;\n")))->toBeFalse();
+        ->and($this->fixer->isCandidate(Tokens::fromCode("<?php \$a = 1;\n")))->toBeFalse();
 });
 
 it('fixes its own code sample', function () {
     $sample = $this->fixer->getDefinition()->getCodeSamples()[0]->getCode();
-    $tokens = PhpCsFixer\Tokenizer\Tokens::fromCode($sample);
+    $tokens = Tokens::fromCode($sample);
 
     $this->fixer->fix(new SplFileInfo(__FILE__), $tokens);
 
